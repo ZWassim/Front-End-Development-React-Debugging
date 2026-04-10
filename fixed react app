@@ -1,0 +1,105 @@
+// App.js - Fixed version
+import React, { useState, useEffect } from 'react';
+
+const UserProfile = ({ user, onUpdate }) => {
+  const [age, setAge] = useState(user.age || '');
+  
+  useEffect(() => {
+    setAge(user.age || '');
+  }, [user.age]);
+  
+  const handleAgeChange = (e) => {
+    setAge(e.target.value);
+  };
+  
+  const handleUpdate = () => {
+    if (age && !isNaN(age) && age !== user.age) {
+      onUpdate(user.id, parseInt(age));
+    }
+  };
+  
+  return (
+    <div className="user-profile">
+      <h3>{user.name}</h3>
+      <p>Email: {user.email}</p>
+      <p>Current Age: {user.age}</p>
+      <input 
+        type="number" 
+        value={age} 
+        onChange={handleAgeChange}
+        placeholder="Enter age"
+      />
+      <button onClick={handleUpdate}>Update Age</button>
+    </div>
+  );
+};
+
+const TodoList = () => {
+  const [todos, setTodos] = useState([]);
+  const [newTodo, setNewTodo] = useState('');
+  
+  const addTodo = () => {
+    if (newTodo.trim() === '') return;
+    setTodos([...todos, { id: Date.now(), text: newTodo, completed: false }]);
+    setNewTodo('');
+  };
+  
+  const toggleTodo = (id) => {
+    setTodos(todos.map(todo => 
+      todo.id === id ? { ...todo, completed: !todo.completed } : todo
+    ));
+  };
+  
+  return (
+    <div>
+      <input 
+        value={newTodo} 
+        onChange={(e) => setNewTodo(e.target.value)}
+        placeholder="Add a todo"
+        onKeyPress={(e) => e.key === 'Enter' && addTodo()}
+      />
+      <button onClick={addTodo}>Add</button>
+      <ul>
+        {todos.map(todo => (
+          <li 
+            key={todo.id}
+            onClick={() => toggleTodo(todo.id)}
+            style={{ textDecoration: todo.completed ? 'line-through' : 'none', cursor: 'pointer' }}
+          >
+            {todo.text}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
+const Dashboard = () => {
+  const [users, setUsers] = useState([
+    { id: 1, name: 'Alice', email: 'alice@example.com', age: 28 },
+    { id: 2, name: 'Bob', email: 'bob@example.com', age: 32 }
+  ]);
+  
+  const updateUserAge = (userId, newAge) => {
+    setUsers(users.map(user => 
+      user.id === userId ? { ...user, age: newAge } : user
+    ));
+  };
+  
+  return (
+    <div>
+      <h1>Dashboard</h1>
+      <TodoList />
+      <h2>Users</h2>
+      {users.map(user => (
+        <UserProfile 
+          key={user.id}
+          user={user} 
+          onUpdate={updateUserAge}
+        />
+      ))}
+    </div>
+  );
+};
+
+export default Dashboard;
