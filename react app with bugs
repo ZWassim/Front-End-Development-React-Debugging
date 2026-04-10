@@ -1,0 +1,103 @@
+// App.js - Main application with bugs
+import React, { useState } from 'react';
+
+// Bug 1: Incorrect initial state
+const UserProfile = ({ user, onUpdate }) => {
+  const [age, setAge] = useState(user.age || '');
+  
+  // Bug 2: Missing prop validation and wrong event handler
+  const handleAgeChange = (e) => {
+    setAge(e.target.value);
+    // Bug: Should call onUpdate but doesn't
+  };
+  
+  return (
+    <div className="user-profile">
+      <h3>{user.name}</h3>
+      <p>Email: {user.email}</p>
+      <input 
+        type="number" 
+        value={age} 
+        onChange={handleAgeChange}
+        placeholder="Enter age"
+      />
+      <button onClick={() => onUpdate(user.id, age)}>
+        Update Age
+      </button>
+    </div>
+  );
+};
+
+// Bug 3: State management issue - using wrong initial value
+const TodoList = () => {
+  const [todos, setTodos] = useState([]);
+  const [newTodo, setNewTodo] = useState('');
+  
+  const addTodo = () => {
+    // Bug: Doesn't check for empty string
+    setTodos([...todos, { id: Date.now(), text: newTodo, completed: false }]);
+    setNewTodo('');
+  };
+  
+  const toggleTodo = (id) => {
+    // Bug: Incorrect state update (mutating directly)
+    const updatedTodos = todos;
+    const todo = updatedTodos.find(t => t.id === id);
+    if (todo) todo.completed = !todo.completed;
+    setTodos(updatedTodos);
+  };
+  
+  return (
+    <div>
+      <input 
+        value={newTodo} 
+        onChange={(e) => setNewTodo(e.target.value)}
+        placeholder="Add a todo"
+      />
+      <button onClick={addTodo}>Add</button>
+      <ul>
+        {todos.map(todo => (
+          <li 
+            key={todo.id}
+            onClick={() => toggleTodo(todo.id)}
+            style={{ textDecoration: todo.completed ? 'line-through' : 'none' }}
+          >
+            {todo.text}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
+// Bug 4: Props drilling and missing key
+const Dashboard = () => {
+  const [users, setUsers] = useState([
+    { id: 1, name: 'Alice', email: 'alice@example.com', age: 28 },
+    { id: 2, name: 'Bob', email: 'bob@example.com', age: 32 }
+  ]);
+  
+  const updateUserAge = (userId, newAge) => {
+    // Bug: Incorrect state update
+    const updatedUsers = users;
+    updatedUsers.find(u => u.id === userId).age = newAge;
+    setUsers(updatedUsers);
+  };
+  
+  return (
+    <div>
+      <h1>Dashboard</h1>
+      <TodoList />
+      <h2>Users</h2>
+      {users.map(user => (
+        <UserProfile 
+          user={user} 
+          onUpdate={updateUserAge}
+          // Missing key prop
+        />
+      ))}
+    </div>
+  );
+};
+
+export default Dashboard;
